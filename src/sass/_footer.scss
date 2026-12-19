@@ -18,6 +18,18 @@ $footer-height: 108px;
   padding-right: 65px;
 }
 
+.footer .navigation .button {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 12px;
+}
+
+.footer .navigation .button::before {
+  flex-shrink: 0;
+  margin: 0;
+}
+
 .footer .navigation .button:nth-child(1)::before {
   background-image: url("../../assets/img/pen.svg");
 }
