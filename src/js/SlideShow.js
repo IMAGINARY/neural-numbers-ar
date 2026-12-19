@@ -16,6 +16,10 @@ export default class SlideShow {
       this.unmaskEvents();
     };
     this.doSlideChange();
+    window.addEventListener('resize', () => {
+      const selected = document.querySelector('.footer .navigation .selected');
+      if (selected) selected.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
 
     window.addEventListener('keydown', (event) => {
       switch (event.key) {
@@ -138,6 +142,7 @@ export default class SlideShow {
       const menuItem = document.querySelector(`.footer .navigation [href='#${nav}']`);
       if (menuItem) {
         menuItem.classList.add('selected');
+        menuItem.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }
 
       element.open = true;

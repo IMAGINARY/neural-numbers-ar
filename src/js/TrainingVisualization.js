@@ -5,23 +5,18 @@ import BarChart from './BarChart.js';
 const HEIGHT = 500;
 const DENSEWIDTH = 380;
 const XOFFSET = 20;
+const DRAWING_WIDTH = 800;
+const DRAWING_HEIGHT = 510;
 
 export default class TrainingVisualization {
   constructor(els) {
     this.els = els;
 
     this.canvas = this.els.network;
-    const { canvas } = this;
-    canvas.height = canvas.clientHeight;
-    canvas.width = canvas.clientWidth;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = this.canvas.getContext('2d');
 
     this.acanvas = this.els.activations;
-    const { acanvas } = this;
-    acanvas.height = acanvas.clientHeight;
-    acanvas.width = acanvas.clientWidth;
-
-    this.actx = acanvas.getContext('2d');
+    this.actx = this.acanvas.getContext('2d');
 
     this.icanvas = this.els.input;
     const { icanvas } = this;
@@ -35,6 +30,35 @@ export default class TrainingVisualization {
     this.traindigit = document.createElement('canvas');
     this.traindigit.height = 28;
     this.traindigit.width = 28;
+
+    // Rasterize at the displayed pixel resolution, keeping logical coordinates fixed.
+    this.resize = () => {
+      const bounds = this.canvas.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const ratio = window.devicePixelRatio || 1;
+      const width = Math.max(1, Math.round(bounds.width * ratio));
+      const height = Math.max(1, Math.round(bounds.height * ratio));
+      if (this.canvas.width === width && this.canvas.height === height) return;
+
+      [[this.canvas, this.ctx], [this.acanvas, this.actx]].forEach(([layer, context]) => {
+        layer.width = width;
+        layer.height = height;
+        context.setTransform(width / DRAWING_WIDTH, 0, 0, height / DRAWING_HEIGHT, 0, 0);
+      });
+      if (this.nn) {
+        this.renderNetwork();
+        this.renderActivations();
+      }
+    };
+    this.resize();
+    this.resizeObserver = new ResizeObserver(this.resize);
+    this.resizeObserver.observe(this.canvas);
+    window.addEventListener('resize', this.resize);
+  }
+
+  cleanup() {
+    this.resizeObserver.disconnect();
+    window.removeEventListener('resize', this.resize);
   }
 
   setNeuralNetwork(nn = null) {
@@ -107,8 +131,7 @@ export default class TrainingVisualization {
   }
 
   clearNetwork() {
-    const { canvas, ctx } = this;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    this.ctx.clearRect(0, 0, DRAWING_WIDTH, DRAWING_HEIGHT);
   }
 
   renderNetwork() {
@@ -127,7 +150,7 @@ export default class TrainingVisualization {
   }
 
   clearActivations() {
-    this.actx.clearRect(0, 0, this.acanvas.width, this.acanvas.height);
+    this.actx.clearRect(0, 0, DRAWING_WIDTH, DRAWING_HEIGHT);
     this.ictx.clearRect(0, 0, this.icanvas.width, this.icanvas.height);
   }
 

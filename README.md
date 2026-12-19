@@ -145,6 +145,28 @@ Use the following query string arguments to configure the component:
 
 ## Compilation
 
+### Responsive layout
+
+The exhibit uses 1920 × 1080 landscape as its visual reference. The main view
+centers content above the footer and scrolls vertically when there is not enough
+room. Below 1200px wide, training controls move below the three aligned panels.
+The input, network (or advanced settings), and probability panels share a responsive
+height; each probability bar aligns with its output neuron. Below 900px, training
+panels and explanatory text stack. The bottom navigation becomes more compact
+as the window narrows and scrolls horizontally when needed instead of wrapping.
+Below 600px, interactive views use a single column. Drawing
+canvases retain their size, while the network diagram redraws at the available
+display resolution, including Retina displays, using fixed logical coordinates.
+
+Run the browser regression checks with `node tests/responsive-layout.cjs`.
+The test starts a temporary local server and headless Chrome, then checks all seven
+screens in six languages at desktop, tablet, and phone viewport sizes. It also
+checks equal panel heights, neuron/bar alignment, drawing, language switching,
+resizing, and a training step. On platforms
+other than macOS, set `CHROME_BIN` to your Chrome or Chromium executable.
+
+### Build
+
 This website is built using several compilable languages:
 
 - The HTML pages are built from **pug** template files.

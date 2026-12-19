@@ -31,6 +31,9 @@ export default class I18nControler {
           IMAGINARY.i18n.t(element.getAttribute('data-i18n-str-title')));
       });
 
+    const selected = document.querySelector('.footer .navigation .selected');
+    if (selected) selected.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+
     document.querySelectorAll('[data-i18n-html]')
       .forEach((element) => {
         const path = `pages/${IMAGINARY.i18n.getLang()}/${element.getAttribute('data-i18n-html')}.html`;

@@ -139,6 +139,10 @@ export default class Controller {
       this.nn.cleanup();
       delete this.nn;
     }
+    if (this.trainingViz) {
+      this.trainingViz.cleanup();
+      delete this.trainingViz;
+    }
   }
 
   cleanupValidationPreview() {

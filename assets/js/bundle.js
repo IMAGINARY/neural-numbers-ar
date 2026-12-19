@@ -439,6 +439,11 @@ var Controller = /*#__PURE__*/function () {
         this.nn.cleanup();
         delete this.nn;
       }
+
+      if (this.trainingViz) {
+        this.trainingViz.cleanup();
+        delete this.trainingViz;
+      }
     }
   }, {
     key: "cleanupValidationPreview",
@@ -793,6 +798,8 @@ var LangSwitcher = /*#__PURE__*/function () {
       this.element.classList.add('lang-switcher');
       this.trigger = document.createElement('button');
       this.trigger.setAttribute('type', 'button');
+      this.trigger.setAttribute('aria-label', 'Language');
+      this.trigger.setAttribute('aria-expanded', 'false');
       this.trigger.classList.add('lang-switcher-trigger');
       this.element.appendChild(this.trigger);
       var mask = document.createElement('div');
@@ -810,7 +817,7 @@ var LangSwitcher = /*#__PURE__*/function () {
         var link = document.createElement('button');
         link.setAttribute('type', 'button');
         link.innerText = name;
-        link.addEventListener('pointerdown', function (ev) {
+        link.addEventListener('click', function (ev) {
           _this.langChangeCallback(code);
 
           ev.preventDefault();
@@ -821,17 +828,19 @@ var LangSwitcher = /*#__PURE__*/function () {
       });
       this.container.appendChild(this.element);
       this.menu.style.bottom = "".concat(this.menu.clientHeight * -1 - 10, "px");
-      window.document.addEventListener('pointerdown', function (ev) {
+      window.document.addEventListener('click', function (ev) {
         if (_this.menuVisible) {
           _this.hideMenu();
         }
       });
-      this.trigger.addEventListener('pointerdown', function (ev) {
+      this.trigger.addEventListener('click', function (ev) {
         if (!_this.menuVisible) {
           _this.showMenu();
-
-          ev.stopPropagation();
+        } else {
+          _this.hideMenu();
         }
+
+        ev.stopPropagation();
       });
     }
   }, {
@@ -839,12 +848,14 @@ var LangSwitcher = /*#__PURE__*/function () {
     value: function showMenu() {
       this.menuVisible = true;
       this.menu.classList.add('visible');
+      this.trigger.setAttribute('aria-expanded', 'true');
     }
   }, {
     key: "hideMenu",
     value: function hideMenu() {
       this.menuVisible = false;
       this.menu.classList.remove('visible');
+      this.trigger.setAttribute('aria-expanded', 'false');
     }
   }]);
 
@@ -1976,6 +1987,13 @@ var SlideShow = /*#__PURE__*/function () {
       }, _callee);
     }));
     this.doSlideChange();
+    window.addEventListener('resize', function () {
+      var selected = document.querySelector('.footer .navigation .selected');
+      if (selected) selected.scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest'
+      });
+    });
     window.addEventListener('keydown', function (event) {
       switch (event.key) {
         case 'ArrowLeft':
@@ -2141,6 +2159,10 @@ var SlideShow = /*#__PURE__*/function () {
 
                 if (menuItem) {
                   menuItem.classList.add('selected');
+                  menuItem.scrollIntoView({
+                    block: 'nearest',
+                    inline: 'nearest'
+                  });
                 }
 
                 element.open = true;
@@ -2197,6 +2219,10 @@ var _BarChart = _interopRequireDefault(require("./BarChart.js"));
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { "default": obj }; }
 
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
+
+function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
+
 function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
 
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
@@ -2209,10 +2235,6 @@ function _iterableToArrayLimit(arr, i) { if (typeof Symbol === "undefined" || !(
 
 function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
-function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
-
-function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
-
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
 
 function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
@@ -2222,22 +2244,20 @@ function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _d
 var HEIGHT = 500;
 var DENSEWIDTH = 380;
 var XOFFSET = 20;
+var DRAWING_WIDTH = 800;
+var DRAWING_HEIGHT = 510;
 
 var TrainingVisualization = /*#__PURE__*/function () {
   function TrainingVisualization(els) {
+    var _this = this;
+
     _classCallCheck(this, TrainingVisualization);
 
     this.els = els;
     this.canvas = this.els.network;
-    var canvas = this.canvas;
-    canvas.height = canvas.clientHeight;
-    canvas.width = canvas.clientWidth;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = this.canvas.getContext('2d');
     this.acanvas = this.els.activations;
-    var acanvas = this.acanvas;
-    acanvas.height = acanvas.clientHeight;
-    acanvas.width = acanvas.clientWidth;
-    this.actx = acanvas.getContext('2d');
+    this.actx = this.acanvas.getContext('2d');
     this.icanvas = this.els.input;
     var icanvas = this.icanvas;
     icanvas.height = icanvas.clientHeight;
@@ -2247,10 +2267,46 @@ var TrainingVisualization = /*#__PURE__*/function () {
 
     this.traindigit = document.createElement('canvas');
     this.traindigit.height = 28;
-    this.traindigit.width = 28;
+    this.traindigit.width = 28; // Rasterize at the displayed pixel resolution, keeping logical coordinates fixed.
+
+    this.resize = function () {
+      var bounds = _this.canvas.getBoundingClientRect();
+
+      if (!bounds.width || !bounds.height) return;
+      var ratio = window.devicePixelRatio || 1;
+      var width = Math.max(1, Math.round(bounds.width * ratio));
+      var height = Math.max(1, Math.round(bounds.height * ratio));
+      if (_this.canvas.width === width && _this.canvas.height === height) return;
+      [[_this.canvas, _this.ctx], [_this.acanvas, _this.actx]].forEach(function (_ref) {
+        var _ref2 = _slicedToArray(_ref, 2),
+            layer = _ref2[0],
+            context = _ref2[1];
+
+        layer.width = width;
+        layer.height = height;
+        context.setTransform(width / DRAWING_WIDTH, 0, 0, height / DRAWING_HEIGHT, 0, 0);
+      });
+
+      if (_this.nn) {
+        _this.renderNetwork();
+
+        _this.renderActivations();
+      }
+    };
+
+    this.resize();
+    this.resizeObserver = new ResizeObserver(this.resize);
+    this.resizeObserver.observe(this.canvas);
+    window.addEventListener('resize', this.resize);
   }
 
   _createClass(TrainingVisualization, [{
+    key: "cleanup",
+    value: function cleanup() {
+      this.resizeObserver.disconnect();
+      window.removeEventListener('resize', this.resize);
+    }
+  }, {
     key: "setNeuralNetwork",
     value: function setNeuralNetwork() {
       var nn = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : null;
@@ -2330,9 +2386,7 @@ var TrainingVisualization = /*#__PURE__*/function () {
   }, {
     key: "clearNetwork",
     value: function clearNetwork() {
-      var canvas = this.canvas,
-          ctx = this.ctx;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      this.ctx.clearRect(0, 0, DRAWING_WIDTH, DRAWING_HEIGHT);
     }
   }, {
     key: "renderNetwork",
@@ -2352,7 +2406,7 @@ var TrainingVisualization = /*#__PURE__*/function () {
   }, {
     key: "clearActivations",
     value: function clearActivations() {
-      this.actx.clearRect(0, 0, this.acanvas.width, this.acanvas.height);
+      this.actx.clearRect(0, 0, DRAWING_WIDTH, DRAWING_HEIGHT);
       this.ictx.clearRect(0, 0, this.icanvas.width, this.icanvas.height);
     }
   }, {
@@ -2811,6 +2865,11 @@ var I18nControler = /*#__PURE__*/function () {
       });
       document.querySelectorAll('[data-i18n-str-title]').forEach(function (element) {
         element.setAttribute('title', IMAGINARY.i18n.t(element.getAttribute('data-i18n-str-title')));
+      });
+      var selected = document.querySelector('.footer .navigation .selected');
+      if (selected) selected.scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest'
       });
       document.querySelectorAll('[data-i18n-html]').forEach(function (element) {
         var path = "pages/".concat(IMAGINARY.i18n.getLang(), "/").concat(element.getAttribute('data-i18n-html'), ".html");

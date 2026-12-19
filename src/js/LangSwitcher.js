@@ -14,6 +14,8 @@ export default class LangSwitcher {
 
     this.trigger = document.createElement('button');
     this.trigger.setAttribute('type', 'button');
+    this.trigger.setAttribute('aria-label', 'Language');
+    this.trigger.setAttribute('aria-expanded', 'false');
     this.trigger.classList.add('lang-switcher-trigger');
     this.element.appendChild(this.trigger);
 
@@ -30,7 +32,7 @@ export default class LangSwitcher {
       const link = document.createElement('button');
       link.setAttribute('type', 'button');
       link.innerText = name;
-      link.addEventListener('pointerdown', (ev) => {
+      link.addEventListener('click', (ev) => {
         this.langChangeCallback(code);
         ev.preventDefault();
       });
@@ -42,26 +44,30 @@ export default class LangSwitcher {
 
     this.menu.style.bottom = `${this.menu.clientHeight * -1 - 10}px`;
 
-    window.document.addEventListener('pointerdown', (ev) => {
+    window.document.addEventListener('click', (ev) => {
       if (this.menuVisible) {
         this.hideMenu();
       }
     });
-    this.trigger.addEventListener('pointerdown', (ev) => {
+    this.trigger.addEventListener('click', (ev) => {
       if (!this.menuVisible) {
         this.showMenu();
-        ev.stopPropagation();
+      } else {
+        this.hideMenu();
       }
+      ev.stopPropagation();
     });
   }
 
   showMenu() {
     this.menuVisible = true;
     this.menu.classList.add('visible');
+    this.trigger.setAttribute('aria-expanded', 'true');
   }
 
   hideMenu() {
     this.menuVisible = false;
     this.menu.classList.remove('visible');
+    this.trigger.setAttribute('aria-expanded', 'false');
   }
 }
