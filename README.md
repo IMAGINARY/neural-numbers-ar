@@ -195,6 +195,7 @@ Created by [Aaron Montag](https://github.com/montaga) for IMAGINARY gGmbH.
 Further adaptations by [Eric Londaits](https://github.com/elondaits).
 Dutch translation by [Jarne Renders](https://github.com/JarneRenders).
 Spanish and French translations by [Daniel Ramos](https://github.com/danielramosg).
+Arabic translations by Amna Mohsin.
 
 ## License
 
